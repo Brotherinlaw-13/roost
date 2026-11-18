@@ -60,11 +60,13 @@ export function unmute(id) {
   writeJson(MUTED, muted);
 }
 
-// Five-hour quota used, in percent, as the fleet-quota LaunchAgent last wrote it.
+// Quota used, in percent, as fleet-quota last wrote it: the fuller of the
+// 5-hour and 7-day windows (Claude Code 2.1.322 can send only the 7-day one).
 export function quotaUsed() {
   if (!config().quota) return null;
   const q = readJson(QUOTA);
-  return typeof q?.five === 'number' ? q.five : null;
+  const used = [q?.five, q?.seven].filter(n => typeof n === 'number');
+  return used.length ? Math.max(...used) : null;
 }
 
 function tail(path, bytes = 128 * 1024) {
