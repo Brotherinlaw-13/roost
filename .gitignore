@@ -6,3 +6,4 @@ pet/sprite.js
 pet/ghost.json
 pet/ghost.js
 __pycache__/
+.tmp/

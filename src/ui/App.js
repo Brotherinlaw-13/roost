@@ -1,7 +1,7 @@
 import {useState, useEffect, useRef, useMemo} from 'react';
 import {Box, Text, useInput, useApp, useStdout} from 'ink';
 import {homedir} from 'node:os';
-import {html, Header, Picker, Rule, listLines, windowLines, cardLines, ResumeBox, resumeBoxHeight, searchLines} from './components.js';
+import {html, Header, Picker, Rule, listLines, windowLines, cardLines, briefLines, ResumeBox, resumeBoxHeight, searchLines} from './components.js';
 import {matchSession, termsOf} from '../search.js';
 import {sessionTickets, allTicketKeys} from '../tickets.js';
 import {suspendOutput, resumeOutput} from '../terminal.js';
@@ -89,6 +89,8 @@ function useSlideIn(enabled, ready) {
   if (!ready) return 1;
   return (1 - frame / SLIDE_FRAMES) ** 3;
 }
+
+const SIDE_MIN_COLS = 120;
 
 export function App({services, initial = {}}) {
   const {exit} = useApp();
@@ -684,6 +686,11 @@ export function App({services, initial = {}}) {
     return {notes: k ? services.loadNotes(k) : null, timeline: services.loadTimeline(focused.id)};
   }, [cardKey]);
 
+  // The list's side panel: what the selected session needs, on wide terminals.
+  const sideWanted = initial.listPanel !== false && !paneId && mode === 'list' && view === 'list';
+  const briefKey = sideWanted && focused ? `${focused.id}:${focused.updatedAt}` : null;
+  const briefMessage = useMemo(() => (briefKey && services.loadLastMessage ? services.loadLastMessage(focused) : ''), [briefKey]);
+
   const rows = stdout?.rows || 40;
   // Two spare columns: if the terminal draws a symbol wider than string-width
   // says (⏵, emoji), a line that reached the edge would wrap, the frame would
@@ -754,15 +761,31 @@ export function App({services, initial = {}}) {
       ? html`<${Text} dimColor>loading sessions…<//>`
       : html`<${Board} lanes=${lanes} sel=${boardSel} statuses=${statuses} cols=${cols} room=${room} now=${now} />`;
   } else {
-    const lines = listLines({groups, statuses, selectedId: focused?.id, now, cols});
+    const side = sideWanted && focused && cols >= SIDE_MIN_COLS;
+    const listCols = side ? Math.max(48, Math.floor(cols * 0.45)) : cols;
+    const lines = listLines({groups, statuses, selectedId: focused?.id, now, cols: listCols, narrow: side});
     const {visible, above, below} = windowLines(lines, focused?.id, room);
-    body = html`<${Box} flexDirection="column">
+    const list = html`<${Box} flexDirection="column" width=${listCols}>
       ${sessions === null ? html`<${Text} dimColor>loading sessions…<//>` : null}
       ${sessions && !lines.length ? html`<${Text} dimColor>no sessions · type a task below to launch one<//>` : null}
       ${above ? html`<${Text} dimColor>  ↑ more<//>` : null}
       ${visible.map(l => l.el)}
       ${below ? html`<${Text} dimColor>  ↓ more<//>` : null}
     <//>`;
+    if (side) {
+      const sideCols = cols - listCols - 3;
+      const all = briefLines({session: focused, issues, statuses, ticket: sessionTickets(focused), now, cols: sideCols, message: briefMessage, home: homedir()});
+      const fits = all.length <= room;
+      const shown = fits ? all : all.slice(0, Math.max(1, room - 1));
+      body = html`<${Box} flexDirection="row">
+        ${list}
+        <${Box} flexDirection="column" width=${3}>${Array.from({length: room}, (_, i) => html`<${Text} key=${i} dimColor> │<//>`)}<//>
+        <${Box} flexDirection="column" width=${sideCols}>
+          ${shown.map(l => l.el)}
+          ${fits ? null : html`<${Text} dimColor>  ↓ tab for the full card<//>`}
+        <//>
+      <//>`;
+    } else body = list;
   }
 
   const typed = placeholder => (input

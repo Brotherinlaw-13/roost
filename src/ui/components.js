@@ -8,6 +8,7 @@ import {
   ACCENT, NO_GROUP, THEME, PR_STYLE,
   pickPr, prSummary, stateSummary, statusWord, formatAge, prColor,
 } from '../model.js';
+import {briefOf} from '../brief.js';
 
 export const html = htm.bind(React.createElement);
 
@@ -56,9 +57,9 @@ export function Header({sessions, statuses, quota, pose}) {
 }
 
 // Name column: as wide as the longest name, capped at 30% of the terminal.
-export function nameColumn(sessions, cols) {
+export function nameColumn(sessions, cols, share = 0.3) {
   const longest = Math.max(0, ...sessions.map(s => stringWidth(s.name || '')));
-  return Math.max(16, Math.min(longest, Math.floor(cols * 0.3)));
+  return Math.max(16, Math.min(longest, Math.floor(cols * share)));
 }
 
 const AGE_W = 4;
@@ -86,8 +87,9 @@ export function SessionRow({session, statuses, selected, now, cols, nameWidth}) 
 // Flat list of lines (group headers, rows) so the caller can window it to the
 // terminal height. Only groups that hold sessions are listed; empty persistent
 // groups still exist for ctrl+e.
-export function listLines({groups, statuses, selectedId, now, cols}) {
-  const nameWidth = nameColumn(groups.flatMap(g => g.sessions), cols);
+// narrow: the list sits beside the side panel, so names get most of the room.
+export function listLines({groups, statuses, selectedId, now, cols, narrow = false}) {
+  const nameWidth = nameColumn(groups.flatMap(g => g.sessions), cols, narrow ? 0.5 : 0.3);
   const lines = [];
   groups.filter(g => g.sessions.length).forEach((g, gi) => {
     if (gi > 0) lines.push({key: `sp:${g.name}`, el: html`<${Text} key=${`sp:${g.name}`}> <//>`});
@@ -229,6 +231,65 @@ export function cardLines({session, ticket, issues, prs, statuses, notes, timeli
 
   const stops = L.filter(l => l.stop !== undefined).map(l => l.stop);
   return {lines: L, stops};
+}
+
+// Markdown a terminal cannot show: emphasis, quotes, heading marks, code ticks.
+const plain = text => String(text || '')
+  .replace(/\*\*(.+?)\*\*/g, '$1').replace(/`([^`\n]+)`/g, '$1')
+  .replace(/^\s*>\s?/gm, '').replace(/^#{1,6}\s+/gm, '');
+
+// The side panel of the list: what the selected session needs from you, with
+// enough context to answer without opening it, then its PRs and ticket.
+export function briefLines({session, issues, statuses, ticket, now, cols, message, home}) {
+  const w = cols - 1;
+  const L = [];
+  const row = (key, segs) => L.push(cardRow(key, undefined, segs, false, w));
+  const para = (key, text, style = {}) => wrapText(text, w - 2).forEach((l, i) => row(`${key}${i}`, [{text: `  ${l}`, ...style}]));
+  const st = statusWord(session);
+
+  row('name', [{text: session.name, bold: true}]);
+  row('state', [{text: st.word, color: st.color, dim: st.dim}, {text: ` · ${formatAge(session.updatedAt, now)} ago`, dim: true},
+    {text: session.group ? ` · «${session.group}»` : '', dim: true}]);
+  L.push(blank('b0'));
+
+  const waiting = session.state === 'blocked' || session.status === 'waiting';
+  if (waiting && session.needs) {
+    L.push(header('hn', 'NEEDS YOU'));
+    para('n', session.needs, {color: THEME.warning});
+    L.push(blank('b1'));
+  } else if (session.result) {
+    L.push(header('hr', 'DONE'));
+    para('r', session.result);
+    L.push(blank('b1'));
+  } else if (session.detail) {
+    L.push(header('hd', 'NOW'));
+    para('d', session.detail);
+    L.push(blank('b1'));
+  }
+
+  const ctx = plain(briefOf(message)).replace(/\n{3,}/g, '\n\n');
+  if (ctx) {
+    L.push(header('hc', 'LAST MESSAGE'));
+    ctx.split('\n').forEach((p, i) => (p.trim() ? para(`c${i}-`, p, {dim: false}) : L.push(blank(`cb${i}`))));
+    L.push(blank('b2'));
+  }
+
+  const prs = (session.children || []).filter(c => c.kind === 'pr').map(c => c.href);
+  const issue = ticket.primary ? issues[ticket.primary] : null;
+  if (prs.length || ticket.primary) {
+    L.push(header('hl', 'LINKS'));
+    if (ticket.primary) row('tk', [{text: '  🎫 '}, {text: ticket.primary, bold: true}, {text: issue ? `  ${issue.status} · ${issue.summary}` : '', dim: true}]);
+    prs.forEach((href, i) => {
+      const s = statuses[href];
+      const color = prColor(s);
+      const style = color ? PR_STYLE[color] : {emoji: '⚪', label: 'loading'};
+      const repo = (/github\.com\/[^/]+\/([^/]+)\/pull\/(\d+)/.exec(href) || []).slice(1).join('#');
+      row(`pr${i}`, [{text: '  '}, {text: style.emoji, href}, {text: ' '}, {text: repo, bold: true}, {text: ` · ${style.label}  ${s?.title || ''}`, dim: true}]);
+    });
+  }
+  const where = (session.cwd || '').replace(home, '~');
+  if (where) row('cwd', [{text: `  📁 ${where}`, dim: true}]);
+  return L;
 }
 
 // FleetView's /resume picker: a rounded box at the bottom, over the list,

@@ -143,6 +143,7 @@ it; every key is optional and `"auto"` means "work it out".
 | `github.org` | `""` | org to find a ticket's PRs in (PRs with the key in the title) |
 | `notesDir` | `"auto"` | a folder of `<TICKET>.md` notes shown on the card; `null` = off |
 | `followLinks` | `true` | links you open bring the browser to the front; `false` keeps you in the terminal (set by `/auto-focus`) |
+| `listPanel` | `true` | on a terminal 120 columns wide or more, the list shows beside it what the selected session needs, what it did and its last message |
 | `paneAlwaysOpen` | `false` | open the card pane with every session you open; `→` still hides it and `←` goes straight back to the list |
 | `paneKey` | `""` | an extra key for the card pane besides `→`, e.g. `"ctrl+]"` |
 | `groups` | `"auto"` | where the list of groups is kept: roost's own store, or the `fleet-group` tools when installed |
