@@ -9,7 +9,7 @@ import {Board} from './board.js';
 import {LANES, boardLanes, locate, autoLane} from '../board.js';
 import {
   ACCENT, NO_GROUP, buildGroups, orderedSessions, filterGroups,
-  pickPr, ghostPose, msToNextPose, formatAge, shortCwd,
+  pickPr, ghostPose, msToNextPose, formatAge, shortCwd, nextWaiting,
 } from '../model.js';
 
 const SESSIONS_MS = 3000;
@@ -25,6 +25,7 @@ const SHORTCUTS = [
   ['tab', 'session card: Jira, PRs, notes and AI session in one place'],
   ['→ (inside a session)', 'show or hide its card beside it (iTerm2; empty prompt)'],
   ['← (inside a session)', 'hide the card, else come back here (empty prompt); with /auto-panel on, always come back'],
+  ['ctrl+n', 'answer mode: opens the session waiting longest; answer it (enter) and the next one opens by itself · ← stops'],
   ['ctrl+b', 'board view: a column per stage (waiting for me, in dev, in CR…) · again for the list'],
   ['⇧← ⇧→ (board)', 'move the card to another column by hand (📌) · ctrl+a puts it back where roost would'],
   ['ctrl+e', 'move to a group (an epic) · ctrl+x there deletes a group'],
@@ -324,6 +325,15 @@ export function App({services, initial = {}}) {
   // right after going back in is that echo, not a new key press.
   const ECHO_MS = 1000;
   const openSession = id => { if (!attaching && !paneId) { goingBackIn.current = false; setAttaching(id); } };
+  // Answer mode: {answered: {id: when}} while it runs.
+  const answering = useRef(null);
+  const startAnswering = () => {
+    const next = nextWaiting(list);
+    if (!next) { setHint('nothing is waiting for you ✓'); return; }
+    answering.current = {answered: {}};
+    setSelectedId(next.id);
+    openSession(next.id);
+  };
 
   // → inside a session opens its card in a pane beside it and goes straight
   // back into the session; → again, or ←, closes the pane. Leaving the session
@@ -407,7 +417,8 @@ export function App({services, initial = {}}) {
       const s = ordered.find(x => x.id === id);
       await Promise.race([services.openPane(id, s ? `card · ${s.name}` : 'card'), new Promise(res => setTimeout(res, 1500))]);
     };
-    openFirst().then(() => { startedAt = Date.now(); return services.attach(id, {keepAlt, hotkeys, onArrow}); }).then(r => r || {}, e => ({error: e.message})).then(async r => {
+    const onSubmit = answering.current ? () => { answering.current.answered[id] = Date.now(); return true; } : null;
+    openFirst().then(() => { startedAt = Date.now(); return services.attach(id, {keepAlt, hotkeys, onArrow, onSubmit}); }).then(r => r || {}, e => ({error: e.message})).then(async r => {
       if (r.shown) screenInAlt.current = !!r.keptAlt;
       if (pendingOpen.current) {
         const next = pendingOpen.current;
@@ -418,6 +429,19 @@ export function App({services, initial = {}}) {
         setSelectedId(next);
         setAttaching(next);
         return;
+      }
+      // Answered in answer mode: straight into the next session, without the list.
+      if (r.answered && answering.current) {
+        const next = nextWaiting(await services.loadSessions().catch(() => []), answering.current.answered);
+        services.markSeen?.([id]);
+        if (next) {
+          await closeSidePane();
+          goingBackIn.current = false;
+          setSelectedId(next.id);
+          setAttaching(next.id);
+          return;
+        }
+        setHint('all answered ✓ nothing else is waiting for you');
       }
       const backIn = () => { goingBackIn.current = true; setReattach(n => n + 1); };
       if (r.card && services.paneSupported?.()) {
@@ -433,6 +457,8 @@ export function App({services, initial = {}}) {
       // full width, the moment the terminal widens. The helper replies ~170 ms
       // before iTerm actually removes the pane: drawing then put the list
       // beside the pane, and the pane's space showed empty once it went.
+      // Back to the list: answer mode ends (← or nothing left to answer).
+      answering.current = null;
       const hadPane = !!services.hasPanes?.();
       const wider = hadPane ? widened() : null;
       const closing = closeSidePane();
@@ -485,6 +511,7 @@ export function App({services, initial = {}}) {
       setHint(on ? `auto panel on: the card opens beside every session you open${note}` : 'auto panel off: → shows the card');
       return;
     }
+    if (text === '/next') { setInput(''); startAnswering(); return; }
     if (text === '/board' || text === '/list') { setInput(''); switchView(text.slice(1)); return; }
     const focusCmd = /^\/auto-focus(?:\s+(on|off))?$/i.exec(text);
     if (focusCmd) {
@@ -585,6 +612,7 @@ export function App({services, initial = {}}) {
     }
 
     if (mode === 'list') {
+      if (key.ctrl && value === 'n') { startAnswering(); return; }
       if (key.ctrl && value === 'b') { switchView(view === 'board' ? 'list' : 'board'); return; }
       if (view === 'board' && boardKeys(key, value)) return;
       if (key.upArrow) return move(-1);
@@ -791,7 +819,7 @@ export function App({services, initial = {}}) {
     const mode = initial.launchMode ? html`<${Text} color=${initial.launchMode === 'bypassPermissions' ? 'red' : 'yellow'}>⏵⏵ ${initial.launchMode} · <//>` : null;
     const keys = view === 'board'
       ? '←→ columns · ↑↓ cards · ⇧←→ move · ^a auto · enter open · tab card · ^b list · ? help'
-      : 'enter open · tab card · ^b board · ^f search · ^e group · ^x delete · ? help';
+      : 'enter open · ^n answer mode · tab card · ^b board · ^f search · ^e group · ^x delete · ? help';
     status = html`<${Text} wrap="truncate">${mode}<${Text} dimColor>${keys}<//><//>`;
   }
 

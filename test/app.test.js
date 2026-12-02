@@ -560,3 +560,32 @@ test('launching passes a way to hand the terminal over (for Claude Code\'s trust
   assert.equal(await opts.withTerminal(async () => 'ran'), 'ran');
   t.unmount();
 });
+
+test('ctrl+n answer mode: opens the longest waiting session; each answer opens the next by itself', async () => {
+  const now = Date.now();
+  const sessions = [
+    {id: 'w1', sessionId: 'x1', name: 'fix the thing', state: 'blocked', group: '', updatedAt: now - 60000, children: []},
+    {id: 'w2', sessionId: 'x2', name: 'older ask', state: 'blocked', group: '', updatedAt: now - 3600000, children: []},
+    {id: 'w3', sessionId: 'x3', name: 'busy one', state: 'working', status: 'busy', group: '', updatedAt: now, children: []},
+  ];
+  const {stdin, calls, ready, frame, unmount} = setup({
+    loadSessions: async () => sessions,
+    attach: async (id, o) => { calls.push(['attach', id]); return {error: null, viaArrow: false, answered: o.onSubmit?.() === true}; },
+  });
+  await ready();
+  stdin.write('\x0e');
+  for (let i = 0; i < 100 && calls.filter(c => c[0] === 'attach').length < 2; i++) await wait(20);
+  await wait(200);
+  assert.deepEqual(calls.filter(c => c[0] === 'attach').map(c => c[1]), ['w2', 'w1']);
+  assert.match(frame(), /all answered/);
+  unmount();
+});
+
+test('ctrl+n with nothing waiting says so', async () => {
+  const {stdin, ready, frame, unmount} = setup({loadSessions: async () => SESSIONS.filter(s => s.state !== 'blocked')});
+  await ready();
+  stdin.write('\x0e');
+  await wait(150);
+  assert.match(frame(), /nothing is waiting/);
+  unmount();
+});

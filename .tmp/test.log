@@ -1,0 +1,353 @@
+
+> roost@0.1.0 test
+> FORCE_COLOR=1 ROOST_HOME=$(mktemp -d) node --test test/
+
+TAP version 13
+# Subtest: header: name, PR summary, quota and state counts
+ok 1 - header: name, PR summary, quota and state counts
+  ---
+  duration_ms: 291.787334
+  ...
+# Subtest: list: groups in order, empty groups hidden, inline state + detail, PR emoji
+ok 2 - list: groups in order, empty groups hidden, inline state + detail, PR emoji
+  ---
+  duration_ms: 193.757209
+  ...
+# Subtest: arrows move focus; Enter on empty prompt attaches
+ok 3 - arrows move focus; Enter on empty prompt attaches
+  ---
+  duration_ms: 322.476084
+  ...
+# Subtest: typing then Enter dispatches into the focused group
+ok 4 - typing then Enter dispatches into the focused group
+  ---
+  duration_ms: 439.542125
+  ...
+# Subtest: ctrl+e: substring search finds "02 Bugs" from "bugs", Enter moves
+ok 5 - ctrl+e: substring search finds "02 Bugs" from "bugs", Enter moves
+  ---
+  duration_ms: 473.147083
+  ...
+# Subtest: ctrl+e then ctrl+x twice deletes the highlighted group
+ok 6 - ctrl+e then ctrl+x twice deletes the highlighted group
+  ---
+  duration_ms: 445.670041
+  ...
+# Subtest: ctrl+e offers to create a new group
+ok 7 - ctrl+e offers to create a new group
+  ---
+  duration_ms: 384.114917
+  ...
+# Subtest: ctrl+r renames, ctrl+x asks before stopping and removing
+ok 8 - ctrl+r renames, ctrl+x asks before stopping and removing
+  ---
+  duration_ms: 634.645167
+  ...
+# Subtest: /resume lists past conversations, Enter resumes and attaches
+ok 9 - /resume lists past conversations, Enter resumes and attaches
+  ---
+  duration_ms: 436.681417
+  ...
+# Subtest: ? shows shortcuts, any key closes
+ok 10 - ? shows shortcuts, any key closes
+  ---
+  duration_ms: 317.920458
+  ...
+# Subtest: selected row is padded to full width so the bar spans the terminal
+ok 11 - selected row is padded to full width so the bar spans the terminal
+  ---
+  duration_ms: 178.341542
+  ...
+# Subtest: delete is instant: the row goes away before stop/rm finish, focus moves on
+ok 12 - delete is instant: the row goes away before stop/rm finish, focus moves on
+  ---
+  duration_ms: 304.609083
+  ...
+# Subtest: a failed delete brings the row back with the error
+ok 13 - a failed delete brings the row back with the error
+  ---
+  duration_ms: 378.205542
+  ...
+# Subtest: status words follow FleetView: Working only while busy, Idle otherwise
+ok 14 - status words follow FleetView: Working only while busy, Idle otherwise
+  ---
+  duration_ms: 0.621708
+  ...
+# Subtest: tab opens the session card: Jira, ticket PRs, notes and AI session together
+ok 15 - tab opens the session card: Jira, ticket PRs, notes and AI session together
+  ---
+  duration_ms: 502.242792
+  ...
+# Subtest: → inside a session (ECARD) lands on its card; ← lands on the list
+ok 16 - → inside a session (ECARD) lands on its card; ← lands on the list
+  ---
+  duration_ms: 601.699792
+  ...
+# Subtest: → in the list opens the session, like enter
+ok 17 - → in the list opens the session, like enter
+  ---
+  duration_ms: 310.437459
+  ...
+# Subtest: card reached with → from a session: ← goes back into that session, esc to the list
+ok 18 - card reached with → from a session: ← goes back into that session, esc to the list
+  ---
+  duration_ms: 430.00325
+  ...
+# Subtest: card reached with tab: ← goes back to the list
+ok 19 - card reached with tab: ← goes back to the list
+  ---
+  duration_ms: 308.569083
+  ...
+# Subtest: card: ↑↓ move inside the card; enter opens the ticket, unfolds it, and opens PRs
+ok 20 - card: ↑↓ move inside the card; enter opens the ticket, unfolds it, and opens PRs
+  ---
+  duration_ms: 757.532541
+  ...
+# Subtest: ctrl+f search: sessions by name, past conversations by title and by what was said
+ok 21 - ctrl+f search: sessions by name, past conversations by title and by what was said
+  ---
+  duration_ms: 1280.5185
+  ...
+# Subtest: search matches every word, across fields; esc closes
+ok 22 - search matches every word, across fields; esc closes
+  ---
+  duration_ms: 926.441834
+  ...
+# Subtest: opening a session or its card marks it seen; --open opens it on start
+ok 23 - opening a session or its card marks it seen; --open opens it on start
+  ---
+  duration_ms: 558.256584
+  ...
+# Subtest: → inside a session in iTerm: card in a side pane, back into the session; → again closes it; ← closes it too
+ok 24 - → inside a session in iTerm: card in a side pane, back into the session; → again closes it; ← closes it too
+  ---
+  duration_ms: 311.672
+  ...
+# Subtest: --card <id>: only the card, esc closes its own pane
+ok 25 - --card <id>: only the card, esc closes its own pane
+  ---
+  duration_ms: 316.458666
+  ...
+# Subtest: a card exit right after going back in is the session echoing →: the pane stays open
+ok 26 - a card exit right after going back in is the session echoing →: the pane stays open
+  ---
+  duration_ms: 303.289292
+  ...
+# Subtest: terminal replies arriving after a session never land in the prompt
+ok 27 - terminal replies arriving after a session never land in the prompt
+  ---
+  duration_ms: 304.496666
+  ...
+# [?2026l
+# Subtest: ← inside a session with the card open closes the card and stays in; ← again goes to the list
+ok 28 - ← inside a session with the card open closes the card and stays in; ← again goes to the list
+  ---
+  duration_ms: 302.613167
+  ...
+# Subtest: a card pane that closed itself is forgotten: the next → opens a new one
+ok 29 - a card pane that closed itself is forgotten: the next → opens a new one
+  ---
+  duration_ms: 303.879583
+  ...
+# [?2026l
+# Subtest: paneAlwaysOpen: the card pane opens before the session; → hides it for this visit
+ok 30 - paneAlwaysOpen: the card pane opens before the session; → hides it for this visit
+  ---
+  duration_ms: 304.160417
+  ...
+# Subtest: /auto-panel turns the always-open card pane on and off and saves it
+ok 31 - /auto-panel turns the always-open card pane on and off and saves it
+  ---
+  duration_ms: 438.986209
+  ...
+# Subtest: with the auto panel on, ← goes back to the list instead of closing the card
+ok 32 - with the auto panel on, ← goes back to the list instead of closing the card
+  ---
+  duration_ms: 352.877166
+  ...
+# Subtest: /auto-focus switches whether links come to the front and saves it
+ok 33 - /auto-focus switches whether links come to the front and saves it
+  ---
+  duration_ms: 437.152125
+  ...
+# [?2026l
+# Subtest: a deleted session comes back when a resume reuses its id
+ok 34 - a deleted session comes back when a resume reuses its id
+  ---
+  duration_ms: 6713.121583
+  ...
+# Subtest: ctrl+b: the board shows a column per stage; arrows move; ⇧→ pins a card to the next column
+ok 35 - ctrl+b: the board shows a column per stage; arrows move; ⇧→ pins a card to the next column
+  ---
+  duration_ms: 680.044875
+  ...
+# Subtest: launching passes a way to hand the terminal over (for Claude Code's trust prompt)
+ok 36 - launching passes a way to hand the terminal over (for Claude Code's trust prompt)
+  ---
+  duration_ms: 439.750208
+  ...
+# Subtest: ctrl+n answer mode: opens the longest waiting session; each answer opens the next by itself
+ok 37 - ctrl+n answer mode: opens the longest waiting session; each answer opens the next by itself
+  ---
+  duration_ms: 404.786375
+  ...
+# Subtest: ctrl+n with nothing waiting says so
+ok 38 - ctrl+n with nothing waiting says so
+  ---
+  duration_ms: 331.650375
+  ...
+# Subtest: mergePrs: the first run announces nothing, a new verdict is stamped, an old one keeps its time
+ok 39 - mergePrs: the first run announces nothing, a new verdict is stamped, an old one keeps its time
+  ---
+  duration_ms: 2.50975
+  ...
+# Subtest: prItems: only verdicts newer than the last look
+ok 40 - prItems: only verdicts newer than the last look
+  ---
+  duration_ms: 0.343583
+  ...
+# Subtest: attention: muted sessions are left out; PR news sorts between failed and done
+ok 41 - attention: muted sessions are left out; PR news sorts between failed and done
+  ---
+  duration_ms: 0.875709
+  ...
+# Subtest: config: "auto" takes what was found, explicit values win, nested objects merge
+ok 42 - config: "auto" takes what was found, explicit values win, nested objects merge
+  ---
+  duration_ms: 0.555583
+  ...
+# Subtest: keySequence: ctrl and alt keys
+ok 43 - keySequence: ctrl and alt keys
+  ---
+  duration_ms: 0.111875
+  ...
+# Subtest: ticket keys: any KEY-123 by default, only the given prefixes when set
+ok 44 - ticket keys: any KEY-123 by default, only the given prefixes when set
+  ---
+  duration_ms: 0.336708
+  ...
+# Subtest: linear: issues map to the shape the card shows
+ok 45 - linear: issues map to the shape the card shows
+  ---
+  duration_ms: 0.17075
+  ...
+# Subtest: the pane key is handled by roost and never reaches the session; other keys do
+ok 46 - the pane key is handled by roost and never reaches the session; other keys do
+  ---
+  duration_ms: 0.546541
+  ...
+# Subtest: prompt: empty when "❯" between two rules has nothing or only dim text after it
+ok 47 - prompt: empty when "❯" between two rules has nothing or only dim text after it
+  ---
+  duration_ms: 21.620875
+  ...
+# Subtest: arrows with the input empty go to roost; with text they reach the session
+ok 48 - arrows with the input empty go to roost; with text they reach the session
+  ---
+  duration_ms: 95.919458
+  ...
+# [?2026h[?1049hxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx[2J[H────────────────────────────────────────
+# ❯ yes, merge it
+# ────────────────────────────────────────[?2026l
+# [?2026h[?1049hxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx[2J[H────────────────────────────────────────
+# ❯ 
+# ────────────────────────────────────────[?2026l
+# Subtest: answer mode: enter on a typed answer leaves the session once it went in; enter on an empty input does not
+ok 49 - answer mode: enter on a typed answer leaves the session once it went in; enter on an empty input does not
+  ---
+  duration_ms: 5206.456417
+  ...
+# Subtest: prColor follows reviews, not checks
+ok 50 - prColor follows reviews, not checks
+  ---
+  duration_ms: 0.550791
+  ...
+# Subtest: pickPr shows the most urgent unmerged PR, merged only as fallback
+ok 51 - pickPr shows the most urgent unmerged PR, merged only as fallback
+  ---
+  duration_ms: 0.107416
+  ...
+# Subtest: prCounts dedups across sessions and skips merged
+ok 52 - prCounts dedups across sessions and skips merged
+  ---
+  duration_ms: 0.305208
+  ...
+# Subtest: buildGroups keeps empty persistent groups, hides ignored, no-group last
+ok 53 - buildGroups keeps empty persistent groups, hides ignored, no-group last
+  ---
+  duration_ms: 11.62125
+  ...
+# Subtest: filterGroups matches anywhere, ignoring case, prefix first
+ok 54 - filterGroups matches anywhere, ignoring case, prefix first
+  ---
+  duration_ms: 0.182
+  ...
+# Subtest: ghost blinks half, closed, half, then open for the rest of the cycle
+ok 55 - ghost blinks half, closed, half, then open for the rest of the cycle
+  ---
+  duration_ms: 0.151458
+  ...
+# Subtest: toStatus: any CHANGES_REQUESTED wins, draft is its own state
+ok 56 - toStatus: any CHANGES_REQUESTED wins, draft is its own state
+  ---
+  duration_ms: 0.277375
+  ...
+# Subtest: buildQuery aliases one PR per field
+ok 57 - buildQuery aliases one PR per field
+  ---
+  duration_ms: 0.349625
+  ...
+# Subtest: windowLines never returns more than room lines, markers included
+ok 58 - windowLines never returns more than room lines, markers included
+  ---
+  duration_ms: 381.390833
+  ...
+# Subtest: rewriteFrame overwrites in place instead of erasing first
+ok 59 - rewriteFrame overwrites in place instead of erasing first
+  ---
+  duration_ms: 1.525166
+  ...
+# Subtest: rewriteFrame writes only the lines that changed
+ok 60 - rewriteFrame writes only the lines that changed
+  ---
+  duration_ms: 0.41275
+  ...
+# Subtest: attach proxy helpers: keep escapes, drop text, never split an escape
+ok 61 - attach proxy helpers: keep escapes, drop text, never split an escape
+  ---
+  duration_ms: 10.283625
+  ...
+# Subtest: resumeOutput waits for the next frame, then closes the sync block once
+ok 62 - resumeOutput waits for the next frame, then closes the sync block once
+  ---
+  duration_ms: 122.250542
+  ...
+# Subtest: the real services expose every function the app calls
+ok 63 - the real services expose every function the app calls
+  ---
+  duration_ms: 56.450333
+  ...
+# Subtest: attention: only what changed after you looked, needs > failed > done
+ok 64 - attention: only what changed after you looked, needs > failed > done
+  ---
+  duration_ms: 0.827583
+  ...
+# Subtest: board: a session lands in the column its state, PRs and ticket say
+ok 65 - board: a session lands in the column its state, PRs and ticket say
+  ---
+  duration_ms: 0.670666
+  ...
+# Subtest: PRs opened by gh pr create, two in the same repo
+ok 66 - PRs opened by gh pr create, two in the same repo
+  ---
+  duration_ms: 0.901625
+  ...
+1..66
+# tests 66
+# suites 0
+# pass 66
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22746.326125

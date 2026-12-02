@@ -46,6 +46,7 @@ time; it keeps your answers. `roost init --yes` takes every suggestion.
 | `enter` or `→` | open the session (empty prompt) · with text: launch a new session |
 | `↑` `↓` | move |
 | `tab` | the session card: ticket, pull requests, notes, recent steps |
+| `ctrl+n` or `/next` | answer mode: opens the session that has waited for you longest; when you answer it (enter on your reply, or a choice in a menu) the next one opens by itself, until none is left · `←` stops |
 | `ctrl+f` | search sessions and past conversations, including what was said |
 | `ctrl+e` | move to a group · `ctrl+x` there deletes a group |
 | `ctrl+r` | rename · `ctrl+x` stop and delete · `ctrl+o` open its PR |

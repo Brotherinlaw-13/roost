@@ -64,7 +64,11 @@ const DETACH_MSG = /\x1b_cc-detach-msg;([^\x1b]*)/;
 // e.g. the card pane), 'detach' (leave the session: Claude's own ctrl+z is
 // sent, and the result says why: leaveReason 'card' for →, 'left' for ←), or
 // anything else to pass the key on. It may return a promise.
-export function attachProxied(pty, cmd, args, {env, cwd, stdin = process.stdin, stdout = process.stdout, keepAlt = () => false, hotkeys = {}, onArrow = null} = {}) {
+// onSubmit(): enter pressed on an answer (text in the input, or a choice in a
+// menu). If it returns true, the session is left a moment later, once the
+// answer has visibly gone in: leaveReason 'answered'.
+export const ANSWER_MS = 900;
+export function attachProxied(pty, cmd, args, {env, cwd, stdin = process.stdin, stdout = process.stdout, keepAlt = () => false, hotkeys = {}, onArrow = null, onSubmit = null} = {}) {
   return new Promise(resolve => {
     const p = pty.spawn(cmd, args, {
       name: env.TERM || 'xterm-256color', cols: stdout.columns || 120, rows: stdout.rows || 40, cwd, env,
@@ -85,7 +89,8 @@ export function attachProxied(pty, cmd, args, {env, cwd, stdin = process.stdin, 
     let detachMsg = '';
     let keptAlt = false;
     let leaveReason = null;
-    const screen = onArrow ? new Terminal({cols: stdout.columns || 120, rows: stdout.rows || 40, allowProposedApi: true}) : null;
+    let answered = false;
+    const screen = onArrow || onSubmit ? new Terminal({cols: stdout.columns || 120, rows: stdout.rows || 40, allowProposedApi: true}) : null;
 
     const settle = () => {
       if (phase !== 'enter') return;
@@ -157,6 +162,16 @@ export function attachProxied(pty, cmd, args, {env, cwd, stdin = process.stdin, 
     const onKey = d => {
       const s = d.toString();
       if (hotkeys[s]) return void hotkeys[s]();
+      if (s === '\r' && onSubmit && screen && !answered && phase === 'live') {
+        const st = promptState(screen);
+        // Not found: a menu or a question box is on screen, and enter picks.
+        if ((!st.found || !st.empty) && onSubmit()) {
+          answered = true;
+          p.write(s);
+          setTimeout(() => { leaveReason = 'answered'; p.write(DETACH); }, ANSWER_MS);
+          return;
+        }
+      }
       const dir = ARROWS[s];
       if (dir && screen && promptState(screen).empty) {
         const r = onArrow(dir);

@@ -53,7 +53,8 @@ function withOpenedPrs(children, transcript) {
 
 export async function loadSessions() {
   // --all also returns completed sessions, which FleetView lists too.
-  const all = JSON.parse(await run(CLAUDE, ['agents', '--json', '--all']));
+  // Interactive sessions (a plain `claude` in a terminal) come with no id: not ours to open.
+  const all = JSON.parse(await run(CLAUDE, ['agents', '--json', '--all'])).filter(s => s.id);
   // ROOST_ONLY=<id>: show one session only; lets end-to-end checks avoid real ones.
   const list = process.env.ROOST_ONLY ? all.filter(s => s.id === process.env.ROOST_ONLY) : all;
   return list.map(s => {
@@ -123,12 +124,12 @@ function outcome(status, text, syncOpen, screen = {}) {
   return {error: err || `attach exited with code ${status}`, viaArrow: false, card: false, syncOpen, ...screen};
 }
 
-export async function attach(id, {keepAlt, hotkeys, onArrow} = {}) {
+export async function attach(id, {keepAlt, hotkeys, onArrow, onSubmit} = {}) {
   rmSync(RETURN_FILE, {force: true});
   if (pty) {
     const {attachProxied} = await import('./attach.js');
-    const r = await attachProxied(pty, CLAUDE, ['attach', id], {env: attachEnv(), cwd: HOME, keepAlt, hotkeys, onArrow});
-    const leftWithArrow = r.leaveReason ? {viaArrow: r.leaveReason === 'left', card: r.leaveReason === 'card'} : {};
+    const r = await attachProxied(pty, CLAUDE, ['attach', id], {env: attachEnv(), cwd: HOME, keepAlt, hotkeys, onArrow, onSubmit});
+    const leftWithArrow = r.leaveReason ? {viaArrow: r.leaveReason === 'left', card: r.leaveReason === 'card', answered: r.leaveReason === 'answered'} : {};
     return {...outcome(r.status, r.text, r.syncOpen, {shown: r.shown, keptAlt: r.keptAlt}), ...leftWithArrow};
   }
   const r = spawnSync(CLAUDE, ['attach', id], {stdio: ['inherit', 'inherit', 'pipe'], env: attachEnv()});
@@ -295,6 +296,7 @@ export function refreshIndex() {
 }
 
 export function pastTranscriptPath(sessionId) {
+  if (!sessionId) return '';
   const paths = projectDirs().map(d => join(d, `${sessionId}.jsonl`));
   return paths.find(p => existsSync(p)) || paths[0];
 }

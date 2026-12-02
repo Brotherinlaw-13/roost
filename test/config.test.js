@@ -95,3 +95,27 @@ test('arrows with the input empty go to roost; with text they reach the session'
   assert.deepEqual(written, ['\x1b[D', '\x1a']);
   assert.equal(r.leaveReason, 'left');
 });
+
+test('answer mode: enter on a typed answer leaves the session once it went in; enter on an empty input does not', async () => {
+  const {ANSWER_MS} = await import('../src/attach.js');
+  const run = async (typed, submit = () => true) => {
+    const written = [];
+    let exit, data;
+    const fakePty = {spawn: () => ({onData(fn) { data = fn; }, onExit(fn) { exit = fn; }, write: s => { written.push(s); if (s === '\x1a') exit({exitCode: 0}); }, resize() {}, kill() {}})};
+    const stdin = Object.assign(new EventEmitter(), {setRawMode() {}, resume() {}, pause() {}});
+    const stdout = Object.assign(new EventEmitter(), {columns: 60, rows: 8, write() { return true; }});
+    const done = attachProxied(fakePty, 'claude', ['attach', 'x'], {env: {}, stdin, stdout, onSubmit: submit});
+    data(`\x1b[?1049h${'x'.repeat(3000)}\x1b[2J\x1b[H${RULE}\r\n❯ ${typed}\r\n${RULE}`);
+    await new Promise(r => setTimeout(r, 1600));
+    stdin.emit('data', Buffer.from('\r'));
+    await new Promise(r => setTimeout(r, ANSWER_MS + 100));
+    if (!written.includes('\x1a')) exit({exitCode: 0});
+    return {r: await done, written};
+  };
+  const answered = await run('yes, merge it');
+  assert.equal(answered.r.leaveReason, 'answered');
+  assert.deepEqual(answered.written, ['\r', '\x1a']);
+  const empty = await run('');
+  assert.equal(empty.r.leaveReason, null);
+  assert.deepEqual(empty.written, ['\r']);
+});

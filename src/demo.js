@@ -132,7 +132,7 @@ export function demoServices(base) {
       const name = find(id)?.name || id;
       const r = await attachProxied(pty, process.execPath, [join(ROOT, 'lib', 'demo-session.js'), id, name],
         {env: process.env, cwd: process.env.HOME, ...opts});
-      const how = r.leaveReason ? {viaArrow: r.leaveReason === 'left', card: r.leaveReason === 'card'} : {viaArrow: false, card: false};
+      const how = r.leaveReason ? {viaArrow: r.leaveReason === 'left', card: r.leaveReason === 'card', answered: r.leaveReason === 'answered'} : {viaArrow: false, card: false};
       return {error: null, syncOpen: r.syncOpen, shown: r.shown, keptAlt: r.keptAlt, ...how};
     },
   };

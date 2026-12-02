@@ -133,6 +133,15 @@ export function filterGroups(groups, query) {
     .sort((a, b) => (b.toLowerCase().startsWith(q) - a.toLowerCase().startsWith(q)) || byName(a, b));
 }
 
+// Answer mode (ctrl+n): the session that has waited for you longest. One you
+// answered in this round comes back only once it has asked something new.
+export const isWaiting = s => s.state === 'blocked' || s.status === 'waiting';
+export function nextWaiting(sessions, answered = {}) {
+  return sessions
+    .filter(s => isWaiting(s) && !(answered[s.id] && (s.updatedAt || 0) <= answered[s.id]))
+    .sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0))[0] || null;
+}
+
 export function formatAge(ms, now = Date.now()) {
   if (!ms) return '';
   const s = Math.max(0, Math.round((now - ms) / 1000));
