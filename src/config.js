@@ -48,8 +48,6 @@ export const DEFAULTS = {
   // Inside a session → (empty input) shows the card in a pane beside it (iTerm2).
   // paneKey adds another key for it, e.g. 'ctrl+]'; empty = arrows only.
   paneKey: '',
-  // On wide terminals the list shows, beside it, what the selected session needs.
-  listPanel: true,
   // Open the card pane with every session you open (→ still hides it).
   paneAlwaysOpen: false,
   // Links you open (PRs, tickets) bring the browser to the front; false keeps

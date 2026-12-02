@@ -57,7 +57,7 @@ const paneId = cardAt > 0 ? process.argv[cardAt + 1] : null;
 if (openId) suspendOutput();
 if (!paneId && !demo) data.refreshIndex();
 warmPanes();
-const app = render(html`<${App} services=${services} initial=${demo ? {openId, paneId, animations: config().animations, paneAlwaysOpen: config().paneAlwaysOpen, view: config().view} : {statuses: loadCachedStatuses(), issues: loadCachedIssues(), ticketPrs: loadCachedTicketPrs(), openId, paneId, launchMode: config().launchPermissionMode, animations: config().animations, paneAlwaysOpen: config().paneAlwaysOpen, listPanel: config().listPanel, followLinks: config().followLinks, view: config().view}} />`, {exitOnCtrlC: true});
+const app = render(html`<${App} services=${services} initial=${demo ? {openId, paneId, animations: config().animations, paneAlwaysOpen: config().paneAlwaysOpen, view: config().view} : {statuses: loadCachedStatuses(), issues: loadCachedIssues(), ticketPrs: loadCachedTicketPrs(), openId, paneId, launchMode: config().launchPermissionMode, animations: config().animations, paneAlwaysOpen: config().paneAlwaysOpen, followLinks: config().followLinks, view: config().view}} />`, {exitOnCtrlC: true});
 await app.waitUntilExit();
 app.clear();
 if (hasPanes()) await Promise.race([closeAllPanes(), new Promise(res => setTimeout(res, 1000))]);

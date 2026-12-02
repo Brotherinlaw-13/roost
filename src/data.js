@@ -3,7 +3,6 @@ import {execDetached} from './proc.js';
 export {freezeSession} from './attach.js';
 import {rawWrite, SYNC_ON} from './terminal.js';
 import {openedPrs} from './ownprs.js';
-import {lastMessage} from './brief.js';
 import {config, statePath, LEGACY_DIR, launchDir, projectDirs} from './config.js';
 import {readFileSync, writeFileSync, renameSync, existsSync, rmSync, readdirSync, statSync, openSync, readSync, closeSync} from 'node:fs';
 import {homedir, tmpdir} from 'node:os';
@@ -54,8 +53,7 @@ function withOpenedPrs(children, transcript) {
 
 export async function loadSessions() {
   // --all also returns completed sessions, which FleetView lists too.
-  // Interactive sessions (a plain `claude` in a terminal) come with no id: not ours to open.
-  const all = JSON.parse(await run(CLAUDE, ['agents', '--json', '--all'])).filter(s => s.id);
+  const all = JSON.parse(await run(CLAUDE, ['agents', '--json', '--all']));
   // ROOST_ONLY=<id>: show one session only; lets end-to-end checks avoid real ones.
   const list = process.env.ROOST_ONLY ? all.filter(s => s.id === process.env.ROOST_ONLY) : all;
   return list.map(s => {
@@ -71,9 +69,6 @@ export async function loadSessions() {
       detail: st.detail || '',
       intent: st.displayIntent || st.intent || '',
       tokens: st.tokens || 0,
-      needs: st.needs || '',
-      result: typeof st.output?.result === 'string' ? st.output.result : '',
-      transcript: st.linkScanPath || '',
       children: withOpenedPrs(st.children || [], st.linkScanPath || pastTranscriptPath(s.sessionId || st.sessionId)),
       updatedAt: st.updatedAt ? Date.parse(st.updatedAt) || st.updatedAt : s.startedAt,
       startedAt: s.startedAt,
@@ -300,17 +295,12 @@ export function refreshIndex() {
 }
 
 export function pastTranscriptPath(sessionId) {
-  if (!sessionId) return '';
   const paths = projectDirs().map(d => join(d, `${sessionId}.jsonl`));
   return paths.find(p => existsSync(p)) || paths[0];
 }
 
 // The session's recent steps: each change of what it said it was doing.
 // Only the tail is read: a long session's timeline runs to megabytes.
-export function loadLastMessage(session) {
-  return lastMessage(session.transcript || pastTranscriptPath(session.sessionId));
-}
-
 export function loadTimeline(id, limit = 6) {
   let lines;
   try {
